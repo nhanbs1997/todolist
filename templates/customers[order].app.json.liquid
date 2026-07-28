@@ -1,0 +1,55 @@
+{%layout none%}
+{
+"name": "{{ order.name }}",
+"financial_status": "{{ order.financial_status }}",
+"cancel_label": "{{order.cancelled}}",
+"cancel_reason": "{{ order.cancel_reason | replace:'customer','Khách hàng đổi ý'}}",
+"count_items": "{{order.line_items | size}}",
+"confirmed_status": "{{order.confirmed_status}}",
+"shipping_price": "{{order.shipping_price | money}}",
+"billing_address": {
+"name": "{{ order.billing_address.name }}",
+"company": "{{ order.billing_address.company }}",
+"address1": "{{ order.billing_address.address1 }}",
+"address2": "{{ order.billing_address.address2 }}",
+"city": "{{ order.billing_address.city }}",
+"province": "{{ order.billing_address.province }}",
+"country": "{{ order.billing_address.country }}",
+"phone": "{{ order.billing_address.phone }}"
+},
+"fulfillment_status": "{{ order.fulfillment_status }}",
+"shipping_address": {
+"name": "{{ order.billing_address.name }}",
+"company": "{{ order.billing_address.company }}",
+"address1": "{{ order.billing_address.address1 }}",
+"address2": "{{ order.billing_address.address2 }}",
+"city": "{{ order.billing_address.city }}",
+"province": "{{ order.billing_address.province }}",
+"country": "{{ order.billing_address.country }}",
+"phone": "{{ order.billing_address.phone }}"
+},
+"line_items": [
+{% for line_item in order.line_items %}
+{
+"id": "{{line_item.product.id}}",
+"image": "{{line_item.image}}",
+"handle": "{{line_item.url | replace: '/products/', ''}}",
+"title": "{{line_item.product.title}}",
+"variant_title": "{%unless line_item.variant.title contains 'Default' %}{{line_item.variant.title}}{%endunless%}",
+"price": "{{line_item.price | money}}",
+"quantity": "{{line_item.quantity}}"
+}{% unless forloop.last%},{% endunless %}
+{% endfor %}
+],
+"subtotal_price": "{{ order.subtotal_price | money }}",
+"tax_lines": [
+{% for tax_line in order.tax_lines %}
+{
+"title": "{{ tax_line.title }}",
+"rate": "{{ tax_line.rate | times: 100 }}%",
+"price": "{{ tax_line.price | money }}"
+}{% unless forloop.last%},{% endunless %}
+{% endfor %}
+],
+"total_price": "{{ order.total_price | money }}"
+}
